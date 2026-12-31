@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CTRL Morse · 영문 대소문자와 숫자 서체 시안</title>
+    <style>
+      @font-face {
+        font-family: 'CTRL Morse';
+        src: url(data:font/woff2;base64,__WOFF__) format('woff2');
+        font-display: swap;
+      }
+      :root {
+        --typeface: 'CTRL Morse';
+        color-scheme: dark;
+        --paper: #101010;
+        --ink: #f6f6f6;
+        --muted: #b2b2b2;
+        --rule: #383838;
+        --active: #f6f6f6;
+        --tint: #f6f6f60c;
+        --hover: #ffffff09;
+        --contrast: #111111;
+      }
+      :root.light {
+        color-scheme: light;
+        --paper: #f6f6f6;
+        --ink: #111111;
+        --muted: #565656;
+        --rule: #d2d2d2;
+        --active: #111111;
+        --tint: #11111109;
+        --hover: #1111110a;
+        --contrast: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        margin: 0 auto;
+        width: min(92%, 1460px);
+        font:
+          500 15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Apple SD Gothic Neo',
+          'Malgun Gothic',
+          sans-serif;
+        word-break: keep-all;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      a {
+        color: inherit;
+        font: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        border-radius: 0;
+      }
+      button,
+      a {
+        cursor: pointer;
+        text-decoration: none;
+        touch-action: manipulation;
+      }
+      :is(a, button):focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--active);
+        outline-offset: 3px;
+      }
+      :is(a, button):hover {
+        color: var(--active);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.4;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header,
+      header > div,
+      h1,
+      .tools,
+      .tools > div,
+      button,
+      a,
+      .controls,
+      .signals,
+      .tabs,
+      .foot,
+      .tracking,
+      .downloads {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .tools,
+      .controls,
+      .foot {
+        justify-content: space-between;
+      }
+      button,
+      a {
+        justify-content: center;
+        min-height: 38px;
+        gap: 8px;
+        font-size: 14px;
+      }
+      header {
+        height: 84px;
+        border-bottom: 1px solid var(--rule);
+      }
+      header > div {
+        gap: 20px;
+      }
+      h1 {
+        gap: 13px;
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+      }
+      .logo {
+        color: var(--active);
+        width: 40px;
+        height: auto;
+      }
+      .version,
+      output,
+      .letter-label,
+      .mono {
+        font:
+          500 12px/1.2 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+      }
+      .version {
+        align-self: center;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 6px 0 0 -4px;
+      }
+      .icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .switch {
+        width: 38px;
+      }
+      .light .sun,
+      :root:not(.light) .moon {
+        display: none;
+      }
+      .downloads {
+        border: 1px solid var(--rule);
+        gap: 0;
+      }
+      .downloads a {
+        padding: 0 16px;
+        font:
+          600 13px/1.2 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      .downloads a + a {
+        border-left: 1px solid var(--rule);
+      }
+      .downloads .icon {
+        width: 15px;
+        height: 15px;
+      }
+      .sample {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: clamp(178px, 17.6vw, 280px);
+      }
+      #word {
+        font:
+          400 1px/1 var(--typeface),
+          sans-serif;
+        color: var(--ink);
+        text-align: center;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        outline: none;
+        caret-color: var(--active);
+        border: 0;
+        margin: 0;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      #word::selection {
+        background: color-mix(in srgb, var(--active) 22%, transparent);
+      }
+      #word::placeholder {
+        color: var(--rule);
+      }
+      .sample:focus-within {
+        box-shadow: inset 0 -1px var(--active);
+      }
+      .tools {
+        padding: 0 0 22px;
+        gap: 10px;
+      }
+      .tools > div {
+        gap: 20px;
+      }
+      .tools button,
+      .tools label {
+        font-size: 14px;
+      }
+      .tools button:hover {
+        color: var(--active);
+      }
+      .tools button svg {
+        color: var(--muted);
+      }
+      .tools button:hover svg {
+        color: inherit;
+      }
+      .tracking {
+        gap: 12px;
+        font-size: 14px;
+      }
+      #tracking {
+        accent-color: var(--active);
+        cursor: pointer;
+        width: clamp(94px, 11vw, 168px);
+        height: 20px;
+        margin: 0;
+      }
+      output {
+        min-width: 37px;
+        color: var(--muted);
+      }
+      .light #tracking {
+        color-scheme: light;
+      }
+      #notice {
+        position: absolute;
+        bottom: 3px;
+        left: 0;
+        text-align: center;
+        width: 100%;
+        color: var(--active);
+        font-size: 13px;
+      }
+      #reset {
+        width: 34px;
+        color: var(--muted);
+      }
+      .tools .edit-group {
+        gap: 12px;
+      }
+      .tools .edit-group::after {
+        content: 'A–Z  /  a–z  /  0–9';
+        color: var(--muted);
+        font:
+          12px ui-monospace,
+          monospace;
+        border-left: 1px solid var(--rule);
+        padding-left: 16px;
+      }
+      .explorer {
+        display: grid;
+        grid-template-columns: 34% 1fr;
+        min-height: clamp(406px, 33vw, 512px);
+      }
+      .inspector {
+        position: relative;
+        background: var(--active);
+        color: var(--contrast);
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: clamp(18px, 1.7vw, 28px);
+        gap: 14px;
+      }
+      .inspector button:hover {
+        color: inherit;
+        background: color-mix(in srgb, var(--contrast) 11%, transparent);
+      }
+      .inspector button:focus-visible {
+        outline-color: var(--contrast);
+      }
+      .tabs {
+        width: 100%;
+        gap: 4px;
+      }
+      #duration {
+        margin-left: auto;
+        font:
+          600 12px/1.2 ui-monospace,
+          Menlo,
+          sans-serif;
+        white-space: nowrap;
+      }
+      .tabs button {
+        font-size: 13px;
+        font-weight: 650;
+        padding: 0 11px;
+        min-height: 32px;
+      }
+      .tabs [aria-pressed='true'],
+      .tabs [aria-pressed='true']:hover {
+        background: var(--contrast);
+        color: var(--active);
+      }
+      .stage {
+        display: grid;
+        place-items: center;
+        position: relative;
+        background-image: radial-gradient(
+          circle,
+          color-mix(in srgb, var(--contrast) 22%, transparent) 0.8px,
+          transparent 1px
+        );
+        background-size: 16px 16px;
+        background-position: center;
+      }
+      #drawing {
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        position: absolute;
+        fill: currentColor;
+        overflow: visible;
+      }
+      #drawing.step path:not(.lit) {
+        opacity: 0.18;
+      }
+      .controls {
+        gap: 8px;
+      }
+      .controls b {
+        font-size: 28px;
+        line-height: 1;
+        min-width: 1em;
+      }
+      .signals {
+        gap: 5px;
+        margin-right: auto;
+      }
+      .signal {
+        padding: 0 4px;
+        min-height: 34px;
+      }
+      .signal[aria-pressed='true'] {
+        outline: 1px solid currentColor;
+      }
+      .signal i,
+      .code i {
+        display: block;
+        background: currentColor;
+        width: 9px;
+        height: 9px;
+      }
+      .signal i.dash {
+        width: 27px;
+      }
+      #play {
+        font-weight: 650;
+        font-size: 13px;
+        padding: 0 7px;
+        gap: 5px;
+      }
+      #play .icon {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+        stroke-width: 1;
+      }
+      .audio-control {
+        white-space: nowrap;
+        color: var(--paper);
+        background: var(--ink);
+        padding: 0 13px;
+        font-weight: 650;
+      }
+      .audio-control::before {
+        content: '';
+        width: 11px;
+        height: 12px;
+        background: currentColor;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+      .audio-control[aria-pressed='true']::before {
+        clip-path: none;
+        height: 11px;
+      }
+      .tools .audio-control:hover {
+        color: var(--paper);
+        opacity: 0.82;
+      }
+      #listen {
+        background: var(--contrast);
+        color: var(--active);
+        font-size: 13px;
+        min-height: 34px;
+      }
+      #listen:hover {
+        opacity: 0.82;
+      }
+      #play {
+        white-space: nowrap;
+      }
+      #play .icon {
+        fill: none;
+        stroke-width: 1.7;
+      }
+      #cursor {
+        position: absolute;
+        bottom: 5%;
+        height: 3px;
+        background: var(--ink);
+        pointer-events: none;
+      }
+      @media (max-width: 1160px) {
+        #play span {
+          display: none;
+        }
+        #play {
+          width: 30px;
+        }
+        #listen {
+          padding: 0 9px;
+        }
+      }
+      @media (max-width: 750px) {
+        .tools #reset,
+        .tools .edit-group::after,
+        .tools output {
+          display: none;
+        }
+      }
+      @media (max-width: 460px) {
+        .tools .edit-group,
+        .tools > div {
+          gap: 9px;
+        }
+        #listen-word {
+          padding: 0 9px;
+          min-height: 32px;
+        }
+        #edit .full,
+        #export .full {
+          display: none;
+        }
+        #listen {
+          font-size: 12px;
+          gap: 5px;
+          padding: 0 8px;
+        }
+      }
+      @media (max-width: 360px) {
+        #edit span {
+          display: none;
+        }
+        .controls #play {
+          width: 24px;
+          padding: 0;
+        }
+      }
+      .alphabet {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-width: 0;
+      }
+      .case-bar,
+      .cases {
+        display: flex;
+        align-items: center;
+      }
+      .case-bar {
+        justify-content: space-between;
+        padding: 10px 16px;
+        border: 1px solid var(--rule);
+        border-bottom: 0;
+      }
+      .cases {
+        gap: 6px;
+      }
+      .cases button {
+        min-height: 32px;
+        padding: 0 12px;
+        font-size: 13px;
+        line-height: 1;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .cases button strong {
+        font:
+          600 14px/1 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      .cases button:hover {
+        background: var(--tint);
+      }
+      .cases [aria-pressed='true'],
+      .cases [aria-pressed='true']:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .cell[hidden] {
+        display: none;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(70, minmax(0, 1fr));
+        grid-template-rows: repeat(5, 1fr);
+        border-top: 1px solid var(--rule);
+        border-right: 1px solid var(--rule);
+      }
+      .cell,
+      .arrow {
+        position: relative;
+        grid-column: span 10;
+        border-left: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        color: var(--ink);
+      }
+      .cell {
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px 0 10px;
+      }
+      .cell:hover,
+      .arrow:hover {
+        background: var(--hover);
+      }
+      .cell[aria-pressed='true'] {
+        color: var(--active);
+        background: var(--tint);
+        box-shadow: inset 0 0 0 1px var(--active);
+      }
+      .grid button:focus-visible {
+        outline-offset: -4px;
+      }
+      .sample-letter {
+        font:
+          400 clamp(46px, 4.4vw, 70px)/1.05 var(--typeface),
+          sans-serif;
+        color: var(--ink);
+      }
+      .letter-label {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .cell[aria-pressed='true'] .letter-label {
+        color: inherit;
+      }
+      .code {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .code i {
+        width: 4px;
+        height: 4px;
+      }
+      .code i.dash {
+        width: 12px;
+      }
+      .arrow {
+        color: var(--muted);
+      }
+      .arrow svg {
+        width: 26px;
+        height: 26px;
+        stroke-width: 1.3;
+      }
+      .foot {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 18px 0 32px;
+        gap: 12px;
+      }
+      .case-bar a {
+        color: var(--ink);
+        font-size: 13px;
+        min-height: 30px;
+        flex-shrink: 0;
+      }
+      .case-bar a:hover {
+        color: var(--active);
+      }
+      .case-bar svg {
+        width: 15px;
+        height: 15px;
+      }
+      @media (max-width: 1080px) {
+        body {
+          width: 94%;
+        }
+        .explorer {
+          grid-template-columns: 35% 1fr;
+          min-height: 355px;
+        }
+        .inspector {
+          padding: 14px;
+          gap: 9px;
+        }
+        .tabs button {
+          padding: 0 7px;
+          font-size: 12px;
+        }
+        #duration {
+          font-size: 11px;
+        }
+        .controls {
+          gap: 4px;
+        }
+        .signal {
+          padding: 0 3px;
+        }
+        .signal i {
+          width: 7px;
+          height: 7px;
+        }
+        .signal i.dash {
+          width: 21px;
+        }
+        #play {
+          padding: 0 5px;
+        }
+        .letter-label {
+          gap: 5px;
+        }
+        .code {
+          gap: 2px;
+        }
+        .code i {
+          width: 3px;
+          height: 3px;
+        }
+        .code i.dash {
+          width: 9px;
+        }
+      }
+      @media (max-width: 820px) {
+        header {
+          height: 68px;
+        }
+        header > div {
+          gap: 8px;
+        }
+        h1 {
+          font-size: 20px;
+          gap: 9px;
+        }
+        .logo {
+          width: 32px;
+        }
+        .explorer {
+          grid-template-columns: 1fr;
+          grid-template-rows: clamp(260px, 45vw, 330px) auto;
+        }
+        .inspector {
+          padding: 12px 18px;
+        }
+        .sample-letter {
+          font-size: clamp(38px, 8vw, 60px);
+        }
+        .cell {
+          min-height: clamp(68px, 12vw, 90px);
+        }
+        .tools {
+          padding-bottom: 14px;
+        }
+        .tools > div {
+          gap: 12px;
+        }
+        .sample {
+          height: clamp(105px, 21vw, 164px);
+        }
+        .foot {
+          align-items: flex-start;
+        }
+        .case-bar a {
+          min-height: 20px;
+        }
+      }
+      @media (max-width: 560px) {
+        body {
+          width: 100%;
+          padding: 0 14px;
+        }
+        header > div {
+          gap: 4px;
+        }
+        h1 {
+          font-size: 18px;
+        }
+        .version,
+        .downloads svg,
+        .tools .edit-group::after,
+        .tools output,
+        .tools #reset {
+          display: none;
+        }
+        .downloads a {
+          font-size: 11px;
+          padding: 0 9px;
+        }
+        .downloads a:first-child .icon {
+          display: block;
+          width: 13px;
+          height: 13px;
+        }
+        .switch {
+          width: 33px;
+        }
+        .logo {
+          width: 27px;
+        }
+        .sample {
+          height: 106px;
+        }
+        .tools button,
+        .tracking {
+          font-size: 12px;
+          gap: 6px;
+        }
+        .tools {
+          padding-bottom: 8px;
+        }
+        .tools .icon {
+          width: 15px;
+          height: 15px;
+        }
+        #tracking {
+          width: 78px;
+        }
+        .inspector {
+          padding: 10px 14px;
+        }
+        .sample-letter {
+          font-size: clamp(33px, 8.8vw, 48px);
+        }
+        .letter-label {
+          font-size: 10px;
+        }
+        .letter-label .code {
+          display: none;
+        }
+        .cell {
+          gap: 1px;
+          padding: 4px 0;
+          min-height: 64px;
+        }
+        .grid {
+          grid-template-rows: repeat(5, minmax(66px, 1fr));
+        }
+        .foot {
+          font-size: 12px;
+          flex-direction: column;
+        }
+        .case-bar a {
+          min-height: 36px;
+        }
+        #notice {
+          font-size: 11px;
+          bottom: 0;
+        }
+      }
+      @media (max-width: 360px) {
+        .tabs button {
+          padding: 0 5px;
+        }
+        h1 {
+          font-size: 16px;
+          gap: 6px;
+        }
+        .downloads a {
+          padding: 0 7px;
+          gap: 4px;
+        }
+        .downloads a:first-child .icon {
+          display: none;
+        }
+        .grid .sample-letter {
+          font-size: 28px;
+        }
+      }
+      .grid .digit {
+        grid-column: span 7;
+      }
+      .digit .code {
+        gap: 2px;
+      }
+      .digit .code i {
+        width: 3px;
+        height: 3px;
+      }
+      .digit .code i.dash {
+        width: 9px;
+      }
+      .inspector {
+        container-type: inline-size;
+      }
+      .controls:has(.signal:nth-child(5)) #play span {
+        display: none;
+      }
+      .controls:has(.signal:nth-child(5)) #play {
+        width: 32px;
+      }
+      @container (max-width:408px) {
+        .controls:has(.signal:nth-child(5)) .signals {
+          gap: 2px;
+        }
+        .controls:has(.signal:nth-child(5)) .signal {
+          padding: 0 3px;
+        }
+        .controls:has(.signal:nth-child(5)) .signal i {
+          width: 6px;
+          height: 6px;
+        }
+        .controls:has(.signal:nth-child(5)) .signal i.dash {
+          width: 18px;
+        }
+      }
+      @container (max-width:345px) {
+        .controls #play span {
+          display: none;
+        }
+        .controls #play {
+          width: 28px;
+          padding: 0;
+        }
+        .controls #listen {
+          padding: 0 7px;
+          gap: 4px;
+          font-size: 12px;
+        }
+        .controls:has(.signal:nth-child(5)) {
+          gap: 3px;
+        }
+        .controls:has(.signal:nth-child(5)) #play {
+          width: 24px;
+        }
+        .controls:has(.signal:nth-child(5)) .signal {
+          padding: 0 2px;
+        }
+        .controls:has(.signal:nth-child(5)) .signal i {
+          width: 5px;
+          height: 5px;
+        }
+        .controls:has(.signal:nth-child(5)) .signal i.dash {
+          width: 15px;
+        }
+      }
+      @media (max-width: 1210px) {
+        .digit .code {
+          display: none;
+        }
+      }
+      @media (max-width: 560px) {
+        .case-bar {
+          padding: 9px;
+        }
+        .cases {
+          gap: 3px;
+        }
+        .cases button {
+          font-size: 12px;
+          padding: 0 8px;
+          gap: 6px;
+        }
+        .case-bar a {
+          font-size: 12px;
+          gap: 5px;
+        }
+        .cases button strong {
+          font-size: 12px;
+        }
+        .grid .digit {
+          grid-column: span 14;
+        }
+        .grid {
+          grid-template-rows: repeat(6, minmax(60px, 1fr));
+        }
+      }
+      @media (max-width: 380px) {
+        .cases button strong {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></symbol>
+    </svg>
+    <header>
+      <h1>__LOGO__ CTRL Morse <span class="version">v0.4</span></h1>
+      <div>
+        <button class="switch" id="theme" aria-label="밝은 테마로 전환" title="테마 전환">
+          <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+          </svg>
+          <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z" />
+          </svg>
+        </button>
+        <div class="downloads">
+          <a
+            download="CTRL-Morse-Regular.ttf"
+            href="data:font/ttf;base64,__TTF__"
+            aria-label="설치용 TTF 다운로드"
+            ><svg aria-hidden="true" class="icon"><use href="#download" /></svg>TTF</a
+          >
+          <a
+            download="CTRL-Morse-Regular.woff2"
+            href="data:font/woff2;base64,__WOFF__"
+            aria-label="웹용 WOFF2 다운로드"
+            ><svg aria-hidden="true" class="icon"><use href="#download" /></svg>WOFF2</a
+          >
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="sample">
+        <input
+          aria-label="미리 볼 문구"
+          id="word"
+          value="Ctrl Works"
+          maxlength="30"
+          placeholder="Aa"
+          autocapitalize="off"
+          autocorrect="off"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div id="cursor" hidden></div>
+        <p id="notice" role="status"></p>
+      </div>
+      <div class="tools">
+        <div class="edit-group">
+          <button
+            class="audio-control"
+            id="listen-word"
+            aria-pressed="false"
+            data-label="문구 재생"
+            title="입력한 문구를 모스부호로 재생"
+          >
+            <span>문구 재생</span>
+          </button>
+          <button id="edit" aria-label="문구 편집">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1Z M14 5l5 5" /></svg
+            ><span><span class="full">문구 </span>편집</span>
+          </button>
+          <button id="reset" title="기본 문구와 자간으로 초기화" aria-label="초기화">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7" />
+            </svg>
+          </button>
+        </div>
+        <div>
+          <label class="tracking"
+            >자간 <input type="range" id="tracking" min="-40" max="180" step="5" value="0" /><output
+              id="amount"
+              >0</output
+            ></label
+          >
+          <button id="export" aria-label="SVG 저장">
+            <svg aria-hidden="true" class="icon"><use href="#download" /></svg
+            ><span>SVG<span class="full"> 저장</span></span>
+          </button>
+        </div>
+      </div>
+      <section class="explorer" aria-label="알파벳과 숫자의 모스부호">
+        <div class="inspector">
+          <div class="tabs" role="group" aria-label="글자 투영 방향">
+            <button data-plane="flat" aria-pressed="true">정면</button>
+            <button data-plane="top" aria-pressed="false">윗면</button>
+            <button data-plane="left" aria-pressed="false">왼쪽 면</button>
+            <button data-plane="right" aria-pressed="false">오른쪽 면</button>
+            <span id="duration" title="한 글자를 보내는 데 걸리는 시간"></span>
+          </div>
+          <div class="stage">
+            <svg id="drawing" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="controls">
+            <b id="current">g</b>
+            <div class="signals" id="signals" role="group" aria-label="모스부호 획 선택"></div>
+            <button
+              id="play"
+              title="소리 없이 순서 보기"
+              aria-label="소리 없이 순서 보기"
+              aria-pressed="false"
+              data-label="순서 보기"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" /></svg
+              ><span>순서 보기</span>
+            </button>
+            <button
+              id="listen"
+              class="audio-control"
+              aria-pressed="false"
+              data-label="소리 듣기"
+              title="선택한 글자의 모스부호 재생"
+            >
+              <span>소리 듣기</span>
+            </button>
+          </div>
+        </div>
+        <div class="alphabet">
+          <div class="case-bar">
+            <div class="cases" role="group" aria-label="글자표 대소문자">
+              <button data-case="upper" aria-pressed="false">
+                <strong aria-hidden="true">A–Z</strong>대문자
+              </button>
+              <button data-case="lower" aria-pressed="true">
+                <strong aria-hidden="true">a–z</strong>소문자
+              </button>
+            </div>
+            <a
+              id="alphabet"
+              download="CTRL-Morse-Glyphs.svg"
+              href="data:image/svg+xml;base64,__ALPHABET__"
+              ><svg aria-hidden="true" class="icon"><use href="#download" /></svg>글자표 SVG</a
+            >
+          </div>
+          <div class="grid" role="group" aria-label="글자 선택"></div>
+        </div>
+      </section>
+      <div class="foot">
+        <p>
+          정사각형은 점, 굵은 막대는 선입니다. 가는 획은 글자의 형태를 잡아 줍니다. 점이나 선을 눌러
+          위치를 확인하세요.
+        </p>
+      </div>
+    </main>
+    <script>
+      const glyphs = __GLYPHS__
+      const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+      const lower = upper.toLowerCase()
+      const digits = '0123456789'
+      const letters = Array.from(upper + lower + digits)
+      const query = (selector) => document.querySelector(selector)
+      const word = query('#word'),
+        tracking = query('#tracking'),
+        grid = query('.grid')
+      const drawing = query('#drawing'),
+        signals = query('#signals')
+      let current = 'g',
+        visibleCase,
+        plane = 'flat'
+      function path(contour) {
+        return 'M' + contour.map((pair) => pair.join(' ')).join('L') + 'Z'
+      }
+      const code = (letter) => glyphs[letter].roles
+      const spoken = (role) => (role === '.' ? '점' : '선')
+      const token = (role) =>
+        '<i class="' + (role === '.' ? 'dot' : 'dash') + '" aria-hidden="true"></i>'
+      function fit() {
+        const chars = Array.from(word.value || word.placeholder)
+        const trackingUnits = Number(tracking.value)
+        const units = chars.reduce((sum, c) => sum + (glyphs[c]?.advance ?? 350) + trackingUnits, 0)
+        const fontSize = Math.min(
+          word.clientHeight * 0.9,
+          ((word.clientWidth - 6) * 1000) / Math.max(units, 1),
+        )
+        word.style.fontSize = fontSize + 'px'
+        word.style.letterSpacing = trackingUnits / 1000 + 'em'
+        query('#amount').textContent = (trackingUnits > 0 ? '+' : '') + trackingUnits
+        query('#export').disabled = word.value.trim() === ''
+        query('#listen-word').disabled = !/[a-zA-Z0-9]/.test(word.value)
+        if (playback?.button.id === 'listen-word' && playback.index != null)
+          moveCursor(playback.index)
+      }
+      function edit() {
+        stop()
+        const clean = (text) => text.replace(/[^A-Za-z0-9 ]/g, '')
+        const raw = word.value
+        const pos = clean(raw.slice(0, word.selectionStart)).length
+        word.value = clean(raw)
+        word.setSelectionRange(pos, pos)
+        query('#notice').textContent = /[^A-Za-z0-9 ]/.test(raw)
+          ? '영문, 숫자, 공백을 입력할 수 있습니다.'
+          : ''
+        fit()
+      }
+      word.addEventListener('input', (e) => {
+        if (!e.isComposing) edit()
+      })
+      word.addEventListener('compositionstart', stop)
+      word.addEventListener('compositionend', edit)
+      word.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') word.blur()
+      })
+      tracking.addEventListener('input', fit)
+      query('#edit').onclick = () => {
+        word.focus()
+        word.select()
+      }
+      query('#reset').onclick = () => {
+        word.value = word.defaultValue
+        tracking.value = '0'
+        edit()
+      }
+      query('#theme').onclick = (e) => {
+        const light = document.documentElement.classList.toggle('light')
+        e.currentTarget.setAttribute(
+          'aria-label',
+          light ? '어두운 테마로 전환' : '밝은 테마로 전환',
+        )
+      }
+      const lengthOf = (role) => (role === '.' ? 1 : 3)
+      const cursor = query('#cursor')
+      let audioContext, playback
+      function moveCursor(index) {
+        const unitWidth = (c) => (glyphs[c]?.advance ?? 350) + Number(tracking.value)
+        const sizes = Array.from(word.value, unitWidth)
+        const scale = parseFloat(word.style.fontSize) / 1000
+        const total = sizes.reduce((a, b) => a + b, 0)
+        const before = sizes.slice(0, index).reduce((a, b) => a + b, 0)
+        cursor.style.left = (word.clientWidth - total * scale) / 2 + before * scale + 'px'
+        cursor.style.width = glyphs[word.value[index]].advance * scale + 'px'
+        cursor.hidden = false
+      }
+      function highlight(i = -1) {
+        drawing.classList.toggle('step', i !== -1)
+        drawing
+          .querySelectorAll('.signal-stroke')
+          .forEach((path, j) => path.classList.toggle('lit', i === j))
+        signals
+          .querySelectorAll('button')
+          .forEach((b, j) => b.setAttribute('aria-pressed', i === j))
+      }
+      function stop() {
+        if (playback) {
+          const { button, frame, tone } = playback
+          playback = null
+          cancelAnimationFrame(frame)
+          if (tone) {
+            tone.onended = null
+            tone.stop()
+            tone.disconnect()
+          }
+          cursor.hidden = true
+          button.setAttribute('aria-pressed', false)
+          button.querySelector('span').textContent = button.dataset.label
+        }
+        highlight(-1)
+      }
+      function sequence(text) {
+        const events = []
+        let time = 0,
+          gap = 0
+        for (const [index, letter] of Array.from(text).entries()) {
+          if (!glyphs[letter]) {
+            if (events.length) gap = 7
+            continue
+          }
+          code(letter).forEach((role, stroke) => {
+            time += stroke === 0 ? gap : 1
+            const end = time + lengthOf(role)
+            events.push({ letter, index, stroke, start: time, end })
+            time = end
+          })
+          gap = 3
+        }
+        return events
+      }
+      // Schedule the whole signal on the audio clock, independent of UI frame rate.
+      function schedule(ctx, events, start, unit) {
+        const tone = ctx.createOscillator()
+        const envelope = ctx.createGain()
+        tone.frequency.value = 620
+        tone.connect(envelope).connect(ctx.destination)
+        const gain = envelope.gain
+        gain.value = 0
+        for (const event of events) {
+          const on = start + unit * event.start,
+            off = start + unit * event.end
+          gain.setValueAtTime(0, on)
+          gain.linearRampToValueAtTime(0.085, on + 0.005)
+          gain.setValueAtTime(0.085, off - 0.005)
+          gain.linearRampToValueAtTime(0, off)
+        }
+        tone.start(start)
+        tone.stop(start + unit * events.at(-1).end)
+        return tone
+      }
+      async function play(button, text) {
+        const active = playback?.button === button
+        stop()
+        const events = sequence(text)
+        if (active || !events.length) return
+        query('#notice').textContent = ''
+        const run = { button }
+        playback = run
+        button.querySelector('span').textContent = '정지'
+        button.setAttribute('aria-pressed', true)
+        const silent = button.id === 'play'
+        const unit = silent ? 0.3 : 0.14
+        let start
+        const now = () => (silent ? performance.now() / 1000 : audioContext.currentTime)
+        if (silent) start = now()
+        else {
+          try {
+            audioContext ??= new AudioContext()
+            if (audioContext.state !== 'running') await audioContext.resume()
+            if (playback !== run) return
+            start = now() + 0.04
+            run.tone = schedule(audioContext, events, start, unit)
+            run.tone.onended = () => {
+              if (playback === run) stop()
+            }
+          } catch {
+            if (playback === run) {
+              stop()
+              query('#notice').textContent =
+                '오디오를 시작할 수 없습니다. 브라우저의 소리 설정을 확인하세요.'
+            }
+            return
+          }
+        }
+        let next = 0,
+          shown
+        function tick() {
+          if (playback !== run) return
+          const time = (now() - start) / unit
+          while (next < events.length && time >= events[next].end) next++
+          if (next === events.length) return stop()
+          const event = events[next]
+          const visible = time >= event.start ? event : null
+          if (visible !== shown) {
+            if (visible && run.index !== event.index) {
+              run.index = event.index
+              if (current !== event.letter) displayLetter(event.letter)
+              if (button.id === 'listen-word') moveCursor(event.index)
+            }
+            highlight(visible?.stroke ?? null)
+            shown = visible
+          }
+          run.frame = requestAnimationFrame(tick)
+        }
+        tick()
+      }
+      for (const button of document.querySelectorAll('.audio-control,#play')) {
+        button.onclick = () => play(button, button.id === 'listen-word' ? word.value : current)
+      }
+      window.addEventListener('pagehide', stop)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop()
+      })
+      function draw() {
+        const { contours, roles } = glyphs[current]
+        const project = ([x, y]) => {
+          if (plane === 'top') return [x + y, (y - x) * 0.4]
+          const side = x / Math.hypot(1, 0.4)
+          if (plane === 'left') return [side, y + side * 0.4]
+          if (plane === 'right') return [side, y - side * 0.4]
+          return [x, y]
+        }
+        const projected = contours.map((c) => c.map(project))
+        const points = projected.flat(),
+          xs = points.map(([x]) => x),
+          ys = points.map(([, y]) => y)
+        const x = Math.min(...xs),
+          y = Math.min(...ys)
+        drawing.setAttribute(
+          'viewBox',
+          [x - 50, y - 50, Math.max(...xs) - x + 100, Math.max(...ys) - y + 100].join(' '),
+        )
+        drawing.innerHTML = projected
+          .map(
+            (c, i) =>
+              '<path class="' +
+              (i < roles.length ? 'signal-stroke' : 'guide') +
+              '" d="' +
+              path(c) +
+              '"/>',
+          )
+          .join('')
+        drawing.setAttribute('aria-label', current + ' ' + code(current).map(spoken).join(' '))
+      }
+      function select(letter) {
+        stop()
+        displayLetter(letter)
+      }
+      function showCase(mode) {
+        if (mode === visibleCase) return
+        visibleCase = mode
+        const list = mode === 'lower' ? lower : upper
+        grid.querySelectorAll('.cell:not(.digit)').forEach((cell) => {
+          cell.hidden = !list.includes(cell.dataset.letter)
+        })
+        document.querySelectorAll('[data-case]').forEach((button) => {
+          button.setAttribute('aria-pressed', button.dataset.case === mode)
+        })
+      }
+      document.querySelectorAll('[data-case]').forEach((button) => {
+        button.onclick = () => {
+          const mode = button.dataset.case
+          showCase(mode)
+          select(mode === 'lower' ? current.toLowerCase() : current.toUpperCase())
+        }
+      })
+      function displayLetter(letter) {
+        if (!digits.includes(letter)) showCase(lower.includes(letter) ? 'lower' : 'upper')
+        current = letter
+        query('#current').textContent = letter
+        const units = code(letter).reduce((sum, role) => sum + lengthOf(role) + 1, -1)
+        query('#duration').textContent = units + '단위'
+        grid
+          .querySelectorAll('.cell')
+          .forEach((b) => b.setAttribute('aria-pressed', b.dataset.letter === letter))
+        signals.replaceChildren()
+        code(current).forEach((role, i) => {
+          const button = document.createElement('button')
+          button.className = 'signal'
+          button.setAttribute('aria-label', i + 1 + '번째 ' + spoken(role))
+          button.innerHTML = token(role)
+          button.setAttribute('aria-pressed', false)
+          button.onclick = () => {
+            const wasActive = button.getAttribute('aria-pressed') === 'true'
+            stop()
+            if (!wasActive) highlight(i)
+          }
+          signals.append(button)
+        })
+        draw()
+      }
+      letters.forEach((letter) => {
+        const b = document.createElement('button')
+        b.className = 'cell'
+        b.dataset.letter = letter
+        if (/\d/.test(letter)) b.classList.add('digit')
+        b.setAttribute('aria-label', letter + ' 선택')
+        b.innerHTML =
+          '<span class="sample-letter">' +
+          letter +
+          '</span><span class="letter-label">' +
+          letter +
+          '<span class="code">' +
+          code(letter).map(token).join('') +
+          '</span></span>'
+        b.onclick = () => select(letter)
+        grid.append(b)
+      })
+      function step(dir) {
+        const visible = (visibleCase === 'lower' ? lower : upper) + digits
+        select(visible[(visible.indexOf(current) + visible.length + dir) % visible.length])
+      }
+      for (const dir of [-1, 1]) {
+        const b = document.createElement('button')
+        b.className = 'arrow'
+        b.setAttribute('aria-label', dir === -1 ? '이전 글자' : '다음 글자')
+        b.innerHTML =
+          '<svg class="icon" aria-hidden="true" style="transform:scaleX(' +
+          dir +
+          ')"><use href="#arrow"/></svg>'
+        b.onclick = () => step(dir)
+        grid.insertBefore(b, grid.querySelector('.digit'))
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') stop()
+        if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          step(e.key === 'ArrowLeft' ? -1 : 1)
+          if (grid.contains(e.target)) query('[data-letter="' + current + '"]').focus()
+        }
+      })
+      document.querySelectorAll('[data-plane]').forEach((button) => {
+        button.onclick = () => {
+          stop()
+          plane = button.dataset.plane
+          document
+            .querySelectorAll('[data-plane]')
+            .forEach((b) => b.setAttribute('aria-pressed', b === button))
+          draw()
+        }
+      })
+      query('#export').onclick = () => {
+        let x = 0,
+          height = 700
+        const outlines = []
+        const translated = (c) => path(c.map(([u, v]) => [x + u, v]))
+        for (const letter of word.value.trim()) {
+          const glyph = glyphs[letter]
+          if (glyph) {
+            height = Math.max(height, ...glyph.contours.flat().map(([, y]) => y))
+            outlines.push(...glyph.contours.map(translated))
+          }
+          x += (glyph?.advance ?? 350) + Number(tracking.value)
+        }
+        const width = x - Number(tracking.value)
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><path fill="currentColor" d="${outlines.join('')}"/></svg>`
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+        a.download = 'CTRL-Morse-' + word.value.trim().replaceAll(' ', '-') + '.svg'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+      }
+      select(current)
+      new ResizeObserver(fit).observe(query('.sample'))
+      fit()
+    </script>
+  </body>
+</html>

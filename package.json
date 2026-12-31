@@ -1,0 +1,19 @@
+{
+  "name": "ctrl-morse",
+  "version": "0.4.0",
+  "private": true,
+  "description": "A monochrome display typeface drawn with the dots and dashes of International Morse code",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node scripts/ctrl-morse/build.mjs",
+    "test": "node scripts/ctrl-morse/check-ui.mjs",
+    "package": "npm run build && python3 scripts/ctrl-morse/package.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}
